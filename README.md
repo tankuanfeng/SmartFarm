@@ -7,6 +7,7 @@
 基于 Flask 的单体应用，采用「后端路由 + Jinja2 模板 + 静态资源 + SQLite 存储」结构：
 
 ```
+
 SmartFarm/
 ├── app.py                  # Flask 应用主入口：路由、认证、CSRF、SQLite 数据库
 ├── requirements.txt        # Python 依赖声明（Flask / Flask-WTF / email-validator）
