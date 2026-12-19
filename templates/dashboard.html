@@ -1,45 +1,186 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f2">
-  <title>农场工作台 · 禾智云</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body class="dashboard-page">
-  <header class="dashboard-header">
-    <a class="brand" href="{{ url_for('dashboard') }}" aria-label="禾智云工作台">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 40 40" fill="none">
-          <path d="M32.7 7.5C20.8 7.4 10.1 11.6 8.6 21.1c-.7 4.5 2.2 7.9 6.4 7.9 9.5 0 14.8-11.4 17.7-21.5Z" fill="currentColor"/>
-          <path d="M8.2 33c3.5-8.5 9.3-13.7 17.3-17.5" stroke="#F7F8F2" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="brand-name">禾智云<span>SMART FARM</span></span>
-    </a>
-    <div class="dashboard-account">
-      <span class="dashboard-user"><span class="user-avatar" aria-hidden="true">{{ user.id[:1] }}</span>{{ user.id }}</span>
-      <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="logout-button" type="submit">退出登录</button>
-      </form>
-    </div>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef2f0" />
+    <title>禾智云 · 农场总览</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+  </head>
+  <body class="dashboard-app">
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand" aria-label="禾智云智慧农场">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img"><path d="M16 27.2c0-8.7 3.4-14.7 10.4-18.8.1 7.6-2.6 13.1-8.2 16.6-1 .6-1.7 1.2-2.2 2.2Z"/><path d="M15.8 27.2C8 25.8 4.1 21.2 4.1 13.4c6.7.9 10.6 5.4 11.7 11.7v2.1Z"/></svg>
+          </div>
+          <div>
+            <strong>禾智云</strong>
+            <span>SMART FARM</span>
+          </div>
+        </div>
 
-  <main class="dashboard-main">
-    <div class="dashboard-heading">
-      <p class="eyebrow"><span class="eyebrow-dot"></span> 农场管理平台</p>
-      <h1>你好，{{ user.id }}</h1>
-      <p>这里将汇总你的鸡舍环境与农作物生产信息。</p>
+        <nav class="nav-list" aria-label="主导航">
+          <p class="nav-label">工作台</p>
+          <a class="nav-item active" href="#overview"><span class="nav-icon">▦</span>农场总览</a>
+          <a class="nav-item" href="#barn"><span class="nav-icon">♧</span>鸡舍监测 <b class="nav-badge">3</b></a>
+          <a class="nav-item" href="#crops"><span class="nav-icon">◒</span>作物长势</a>
+          <a class="nav-item" href="#weather"><span class="nav-icon">☼</span>气象中心</a>
+          <a class="nav-item" href="#devices"><span class="nav-icon">⚙</span>设备控制</a>
+          <a class="nav-item" href="#tasks"><span class="nav-icon">✓</span>任务管理</a>
+          <p class="nav-label nav-label-spaced">分析与设置</p>
+          <a class="nav-item" href="#reports"><span class="nav-icon">◫</span>报表分析</a>
+          <a class="nav-item" href="#settings"><span class="nav-icon">⌘</span>系统设置</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="support-card">
+            <span class="support-dot"></span>
+            <div><strong>系统运行正常</strong><small>数据同步于 10:24</small></div>
+          </div>
+          <form class="sidebar-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /><button class="nav-item logout" type="submit"><span class="nav-icon">↪</span>退出登录</button></form>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" aria-label="打开导航">☰</button>
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" placeholder="搜索农场、鸡舍或地块..." />
+          </label>
+          <div class="topbar-actions">
+            <button class="icon-button notification" id="notificationBtn" aria-label="通知">
+              ♧<i></i>
+            </button>
+            <div class="profile-chip">
+              <div class="avatar">{{ user.id[:1] }}</div>
+              <div class="profile-copy"><strong>{{ user.id }}</strong><small>农场管理员</small></div>
+              <span class="chevron">⌄</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="page-body">
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow" id="todayLabel">禾智云农场 · 今日概览</p>
+              <h1>早上好，{{ user.id }} <span>✦</span></h1>
+              <p class="heading-subtitle">这里是今天的农场运营概览，一切都在向好的方向生长。</p>
+            </div>
+            <div class="heading-actions">
+              <button class="select-button" id="rangeSelect">本月 <span>⌄</span></button>
+              <button class="primary-button" id="exportBtn">导出报告 <span>↗</span></button>
+            </div>
+          </section>
+
+          <section class="kpi-grid" aria-label="核心指标">
+            <article class="card weather-card" id="weather">
+              <div class="card-head"><span class="location-pill"><span class="status-dot"></span> 苏州 · 智慧农场</span><button class="more-button">•••</button></div>
+              <div class="weather-main">
+                <div><strong class="temperature">24°</strong><span class="weather-state">多云</span><small>体感温度 26°</small></div>
+                <div class="weather-art" aria-label="多云天气">☼<span>☁</span></div>
+              </div>
+              <div class="weather-meta"><span>最高 27°</span><span>最低 19°</span><span>风速 2.4 m/s</span></div>
+            </article>
+
+            <article class="card metric-card">
+              <div class="card-head"><span class="card-title">农场健康度 <span class="info">i</span></span><span class="metric-icon green">♡</span></div>
+              <div class="metric-row"><strong>96%</strong><span class="trend up">↑ 4.8%</span></div>
+              <div class="progress-line"><span style="width: 96%"></span></div>
+              <small class="muted">较上月持续提升</small>
+            </article>
+
+            <article class="card metric-card">
+              <div class="card-head"><span class="card-title">当前预警 <span class="info">i</span></span><span class="metric-icon orange">!</span></div>
+              <div class="metric-row"><strong>03</strong><span class="trend down">↓ 2 条</span></div>
+              <div class="alert-mini"><span class="mini-dot red"></span> 2 条需关注 <span class="mini-dot yellow"></span> 1 条已确认</div>
+            </article>
+
+            <article class="card metric-card">
+              <div class="card-head"><span class="card-title">种植面积 <span class="info">i</span></span><span class="metric-icon purple">⌁</span></div>
+              <div class="metric-row"><strong>1,284<span class="unit">亩</span></strong><span class="trend up">↑ 8.08%</span></div>
+              <small class="muted">已覆盖 12 个地块</small>
+            </article>
+          </section>
+
+          <section class="dashboard-grid top-grid">
+            <article class="card production-card" id="crops">
+              <div class="card-head"><div><h2>产量概览</h2><p class="card-subtitle">今年各作物的预计产量</p></div><button class="select-button small" id="cropSelect">玉米 <span>⌄</span></button></div>
+              <div class="production-content">
+                <div class="donut-wrap">
+                  <svg class="donut" viewBox="0 0 180 180" aria-label="预计总产量 4,860 吨">
+                    <circle class="donut-track" cx="90" cy="90" r="66"></circle>
+                    <circle class="donut-segment segment-a" cx="90" cy="90" r="66"></circle>
+                    <circle class="donut-segment segment-b" cx="90" cy="90" r="66"></circle>
+                    <circle class="donut-segment segment-c" cx="90" cy="90" r="66"></circle>
+                  </svg>
+                  <div class="donut-label"><strong>4,860</strong><span>吨 · 预计总产量</span></div>
+                </div>
+                <div class="legend-list">
+                  <div><i class="legend-color corn"></i><span>玉米</span><strong>48%</strong></div>
+                  <div><i class="legend-color wheat"></i><span>小麦</span><strong>32%</strong></div>
+                  <div><i class="legend-color soybean"></i><span>大豆</span><strong>20%</strong></div>
+                  <small>较去年预计增长 <b>12.6%</b></small>
+                </div>
+              </div>
+            </article>
+
+            <article class="card total-card">
+              <div class="card-head"><div><h2>预计收入</h2><p class="card-subtitle">基于当前市场价格</p></div><span class="metric-icon purple">↗</span></div>
+              <strong class="big-number">¥ 1,248,600</strong>
+              <div class="trend up">↑ 12.4% <span class="muted">较上月</span></div>
+              <div class="sparkline" aria-label="收入趋势"><svg viewBox="0 0 320 82" preserveAspectRatio="none"><defs><linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcefd4" stop-opacity=".7"/><stop offset="1" stop-color="#bcefd4" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="M0,69 C29,63 35,44 60,50 S89,62 111,42 S140,26 160,36 S190,50 212,32 S241,38 258,23 S285,32 320,7 V82 H0Z"/><path class="spark-path" d="M0,69 C29,63 35,44 60,50 S89,62 111,42 S140,26 160,36 S190,50 212,32 S241,38 258,23 S285,32 320,7"/></svg></div>
+              <div class="spark-labels"><span>1 月</span><span>8 月</span></div>
+            </article>
+          </section>
+
+          <section class="dashboard-grid middle-grid">
+            <article class="card chart-card">
+              <div class="card-head"><div><h2>月度产量分析</h2><p class="card-subtitle">实际产量与模型预测趋势</p></div><div class="inline-selects"><button class="select-button small" id="chartCrop">玉米 <span>⌄</span></button><button class="select-button small">2024 <span>⌄</span></button></div></div>
+              <div class="chart-legend"><span><i class="legend-line green-line"></i>预测产量</span><span><i class="legend-line grey-line"></i>去年同期</span><span class="chart-note">单位：吨</span></div>
+              <div class="line-chart" aria-label="月度产量分析折线图">
+                <div class="y-axis"><span>500</span><span>400</span><span>300</span><span>200</span><span>100</span></div>
+                <svg viewBox="0 0 650 225" preserveAspectRatio="none"><defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38b979" stop-opacity=".24"/><stop offset="1" stop-color="#38b979" stop-opacity="0"/></linearGradient></defs><g class="grid-lines"><path d="M0 20H650M0 65H650M0 110H650M0 155H650M0 200H650"/></g><path class="previous-line" d="M0 103 C30 93 49 112 75 98 S122 113 150 104 S191 121 217 107 S261 125 286 112 S329 117 357 101 S397 104 428 90 S464 114 492 94 S535 82 566 91 S607 69 650 75"/><path class="chart-area" d="M0 143 C32 160 47 175 76 160 S118 99 145 125 S186 160 212 131 S253 102 280 147 S319 178 345 132 S382 109 410 144 S455 162 481 123 S522 71 546 102 S580 150 608 121 S630 62 650 44 V200 H0Z"/><path class="chart-line" d="M0 143 C32 160 47 175 76 160 S118 99 145 125 S186 160 212 131 S253 102 280 147 S319 178 345 132 S382 109 410 144 S455 162 481 123 S522 71 546 102 S580 150 608 121 S630 62 650 44"/><g class="chart-dots"><circle cx="145" cy="125" r="4"/><circle cx="280" cy="147" r="4"/><circle cx="410" cy="144" r="4"/><circle cx="546" cy="102" r="4"/></g><g class="chart-marker"><line x1="345" y1="132" x2="345" y2="200"/><rect x="315" y="90" width="61" height="28" rx="7"/><text x="345" y="108" text-anchor="middle">产量 420T</text></g></svg>
+                <div class="x-axis"><span>1 月</span><span>2 月</span><span>3 月</span><span>4 月</span><span>5 月</span><span>6 月</span><span>7 月</span><span>8 月</span><span>9 月</span></div>
+              </div>
+            </article>
+
+            <article class="card field-card">
+              <div class="field-image">
+                <div class="sun"></div><div class="field-horizon"></div><div class="field-row row-a"></div><div class="field-row row-b"></div><div class="field-row row-c"></div>
+                <span class="image-tag">东区 · 3 号地块</span>
+                <div class="field-overlay"><div><span class="field-type">玉米地</span><h3>长势良好</h3></div><button class="circle-arrow" aria-label="查看地块详情">↗</button></div>
+              </div>
+              <div class="field-meta"><div><small>播种日期</small><strong>2024.03.16</strong></div><div><small>预计收获</small><strong>6 个月后</strong></div><div><small>面积</small><strong>126 亩</strong></div></div>
+            </article>
+          </section>
+
+          <section class="dashboard-grid bottom-grid">
+            <article class="card alerts-card" id="barn">
+              <div class="card-head"><div><h2>实时预警</h2><p class="card-subtitle">来自鸡舍和环境传感器</p></div><button class="text-button">查看全部 <span>→</span></button></div>
+              <div class="alert-list" id="alertList">
+                <div class="alert-item critical"><span class="alert-icon">!</span><div><strong>2 号鸡舍氨气浓度偏高</strong><small>当前 24 ppm · 建议开启通风设备</small></div><time>刚刚</time><button class="resolve-button">处理</button></div>
+                <div class="alert-item warning"><span class="alert-icon">⌁</span><div><strong>东区土壤湿度低于阈值</strong><small>当前 31% · 低于设定值 35%</small></div><time>12 分钟前</time><button class="resolve-button">处理</button></div>
+                <div class="alert-item notice"><span class="alert-icon">✓</span><div><strong>灌溉任务已自动完成</strong><small>西区 1 号地块 · 用时 18 分钟</small></div><time>38 分钟前</time><button class="resolve-button ghost">详情</button></div>
+              </div>
+            </article>
+
+            <article class="card harvest-card">
+              <div class="card-head"><div><h2>作物收获摘要</h2><p class="card-subtitle">预计产量 · 本季度</p></div><button class="more-button">•••</button></div>
+              <div class="harvest-list"><div><span class="crop-avatar crop-corn">✦</span><span>玉米</span><strong>2,340 吨</strong><i class="trend up">+14%</i></div><div><span class="crop-avatar crop-wheat">✦</span><span>小麦</span><strong>1,560 吨</strong><i class="trend up">+8%</i></div><div><span class="crop-avatar crop-soy">✦</span><span>大豆</span><strong>960 吨</strong><i class="trend up">+11%</i></div></div>
+            </article>
+          </section>
+
+          <section class="card tasks-card" id="tasks">
+            <div class="card-head"><div><h2>任务管理</h2><p class="card-subtitle">今天有 4 项任务待完成</p></div><div class="task-actions"><button class="primary-button small-button" id="addTaskBtn">＋ 新建任务</button><button class="text-button">查看全部 <span>→</span></button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>任务名称</th><th>负责人</th><th>截止日期</th><th>状态</th><th></th></tr></thead><tbody id="taskTable"><tr><td><strong>为东区玉米地施肥</strong><small>农事作业 · 3 号地块</small></td><td>张师傅</td><td>今天 14:30</td><td><span class="status pending">待处理</span></td><td><button class="row-more">•••</button></td></tr><tr><td><strong>检查 2 号鸡舍通风设备</strong><small>设备巡检 · 鸡舍</small></td><td>王丽</td><td>今天 16:00</td><td><span class="status progress">进行中</span></td><td><button class="row-more">•••</button></td></tr><tr><td><strong>录入本周作物长势记录</strong><small>数据记录 · 全部地块</small></td><td>李晓峰</td><td>明天 09:00</td><td><span class="status done">已完成</span></td><td><button class="row-more">•••</button></td></tr></tbody></table></div>
+          </section>
+        </div>
+      </main>
     </div>
-    <section class="dashboard-empty" aria-labelledby="dashboard-empty-title">
-      <span class="dashboard-empty-icon" aria-hidden="true">✳</span>
-      <p class="auth-step">SMART FARM WORKSPACE</p>
-      <h2 id="dashboard-empty-title">主功能正在准备中</h2>
-      <p>账号认证已完成。鸡舍监测与作物产量预测功能将在这里逐步上线。</p>
-      <a class="button button-primary" href="{{ url_for('home') }}">返回产品首页 <span aria-hidden="true">→</span></a>
-    </section>
-  </main>
-</body>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+  </body>
 </html>
+

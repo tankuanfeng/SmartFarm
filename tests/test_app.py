@@ -116,7 +116,9 @@ class AuthenticationTests(unittest.TestCase):
         self.assertTrue(check_password_hash(user[2], "Farm2026"))
         dashboard = self.client.get("/dashboard")
         self.assertEqual(dashboard.status_code, 200)
-        self.assertIn("主功能正在准备中".encode(), dashboard.data)
+        self.assertIn("农场健康度".encode(), dashboard.data)
+        self.assertIn("实时预警".encode(), dashboard.data)
+        self.assertIn("农场主_01".encode(), dashboard.data)
 
     def test_registration_rejects_invalid_email_password_and_confirmation(self):
         cases = (

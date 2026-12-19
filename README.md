@@ -53,6 +53,18 @@ python app.py
 
 **安全提示：** 当前开发服务器使用本机 HTTP。POST 表单不会把密码放进 URL，但 HTTP 不加密网络传输；仅在本机回环地址使用，不要开放到局域网或互联网。正式部署前需配置 HTTPS 和强随机 `SECRET_KEY`。
 
+## 测试账号
+
+本机 `instance\smartfarm.sqlite3` 中已有一个可用的测试账号（来自 `tests\test_app.py` 用例数据，仅存于本地数据库，不随 git 提交）：
+
+| 字段 | 值 |
+|------|-----|
+| 用户 ID | `farm-owner` |
+| 邮箱 | `owner@example.com` |
+| 密码 | `Farm2026` |
+
+登录页的账号框可填用户 ID 或邮箱。其他机器 clone 后没有这个账号，需先访问 `/register` 注册（密码 8–64 位，仅限字母和数字且两者都要包含）。
+
 ## 运行测试
 
 在项目目录运行：
