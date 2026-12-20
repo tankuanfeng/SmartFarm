@@ -148,25 +148,28 @@
           <section class="dashboard-grid top-grid">
             <article class="card production-card" id="crops">
               <div class="card-head production-card-heading">
-                <div><h2>产量概览</h2><p class="card-subtitle">今年各作物的预计产量</p></div>
-                <div class="production-actions">
-                  <a class="text-button yield-detail-link" href="{{ url_for('yield_forecast') }}">土地产量预测 <span>→</span></a>
-                  <label class="crop-select-wrap">
-                    <span class="visually-hidden">选择作物</span>
-                    <select class="select-button small crop-select" id="cropSelect" aria-label="选择作物">
-                      <option value="corn">玉米</option>
-                      <option value="wheat">小麦</option>
-                      <option value="soybean">大豆</option>
-                    </select>
-                    <span class="crop-select-arrow" aria-hidden="true">⌄</span>
-                  </label>
+                <div class="production-title-block">
+                  <div class="production-title-row">
+                    <h2>产量概览</h2>
+                    <a class="text-button yield-detail-link" href="{{ url_for('yield_forecast') }}">土地产量预测 <span>→</span></a>
+                  </div>
+                  <p class="card-subtitle">今年各作物的预计产量</p>
                 </div>
+                <label class="crop-select-wrap">
+                  <span class="visually-hidden">选择作物</span>
+                  <select class="select-button small crop-select" id="cropSelect" aria-label="选择作物">
+                    <option value="corn">玉米</option>
+                    <option value="wheat">小麦</option>
+                    <option value="soybean">大豆</option>
+                  </select>
+                  <span class="crop-select-arrow" aria-hidden="true">⌄</span>
+                </label>
               </div>
               <div class="production-content">
                 <div class="donut-wrap">
                   <svg class="donut" id="cropDonut" viewBox="0 0 180 180" aria-label="玉米预计产量 2,340 吨">
                     <circle class="donut-track" cx="90" cy="90" r="66"></circle>
-                    <circle class="donut-segment segment-a" data-crop="corn" cx="90" cy="90" r="66"></circle>
+                    <circle class="donut-segment segment-a is-selected" data-crop="corn" cx="90" cy="90" r="66"></circle>
                     <circle class="donut-segment segment-b" data-crop="wheat" cx="90" cy="90" r="66"></circle>
                     <circle class="donut-segment segment-c" data-crop="soybean" cx="90" cy="90" r="66"></circle>
                   </svg>

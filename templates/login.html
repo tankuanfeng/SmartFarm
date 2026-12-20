@@ -58,7 +58,13 @@
 
           <div class="form-field">
             <label for="password">密码</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="64" required>
+            <div class="password-input">
+              <input id="password" name="password" type="password" autocomplete="current-password" maxlength="64" required>
+              <button class="password-toggle" type="button" data-password-toggle="password" aria-label="显示密码" aria-pressed="false" aria-controls="password">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/></svg>
+              </button>
+            </div>
           </div>
 
           <button class="button button-primary auth-submit" type="submit">登录并进入农场 <span aria-hidden="true">→</span></button>
@@ -69,5 +75,6 @@
       </div>
     </section>
   </main>
+  <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
 </body>
 </html>
