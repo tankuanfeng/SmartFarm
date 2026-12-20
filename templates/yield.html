@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef2f0" />
+    <title>禾智云 · 土地产量预测</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/yield.css') }}" />
+  </head>
+  <body class="dashboard-app yield-page">
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="返回禾智云工作台">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27.2c0-8.7 3.4-14.7 10.4-18.8.1 7.6-2.6 13.1-8.2 16.6-1 .6-1.7 1.2-2.2 2.2Z"/><path d="M15.8 27.2C8 25.8 4.1 21.2 4.1 13.4c6.7.9 10.6 5.4 11.7 11.7v2.1Z"/></svg></span>
+          <span><strong>禾智云</strong><span>SMART FARM</span></span>
+        </a>
+        <nav class="nav-list" aria-label="主导航">
+          <p class="nav-label">工作台</p>
+          <a class="nav-item" href="{{ url_for('index') }}"><span class="nav-icon">▦</span>农场总览</a>
+          <a class="nav-item" href="{{ url_for('barn_detail') }}"><span class="nav-icon">♧</span>鸡舍监测 <b class="nav-badge">3</b></a>
+          <a class="nav-item active" href="{{ url_for('yield_forecast') }}" aria-current="page"><span class="nav-icon">◒</span>土地产量预测</a>
+          <a class="nav-item" href="{{ url_for('index') }}#weather"><span class="nav-icon">☼</span>气象中心</a>
+          <a class="nav-item" href="{{ url_for('index') }}#tasks"><span class="nav-icon">✓</span>任务管理</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="support-card"><span class="support-dot"></span><div><strong>系统运行正常</strong><small>演示数据模式</small></div></div>
+          <form class="sidebar-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /><button class="nav-item logout" type="submit"><span class="nav-icon">↪</span>退出登录</button></form>
+        </div>
+      </aside>
+      <main class="main-content">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" aria-label="打开导航">☰</button>
+          <div class="yield-breadcrumb"><a href="{{ url_for('index') }}">农场总览</a><span>/</span><strong>土地产量预测</strong></div>
+          <div class="topbar-actions"><span class="yield-live"><i></i>演示数据</span><div class="profile-chip"><div class="avatar">{{ user.id[:1] }}</div><div class="profile-copy"><strong>{{ user.id }}</strong><small>农场管理员</small></div></div></div>
+        </header>
+        <div class="page-body yield-body">
+          <section class="page-heading">
+            <div><p class="eyebrow">种植管理 · 产量分析</p><h1>土地产量预测 <span>✦</span></h1><p class="heading-subtitle">结合地块与作物信息，查看本季预估产量和历史趋势。</p></div>
+            <div class="yield-heading-note"><span class="yield-status-dot"></span>预测模型待接入</div>
+          </section>
+
+          <section class="card yield-filter-card" aria-label="预测条件">
+            <div class="yield-filter-heading"><div><h2>预测条件</h2><p class="card-subtitle">选择地块与作物查看预估结果</p></div><span class="demo-label">当前为演示数据</span></div>
+            <div class="yield-filters">
+              <label class="yield-field">地块区域<select id="yieldField"><option value="east">东区 · 3 号地块</option><option value="west">西区 · 1 号地块</option><option value="north">北区 · 2 号地块</option></select></label>
+              <label class="yield-field">种植作物<select id="yieldCrop"><option value="corn">玉米</option><option value="wheat">小麦</option><option value="soy">大豆</option></select></label>
+              <label class="yield-field">预测季节<select id="yieldSeason"><option value="2026">2026 年 · 秋季收获</option><option value="2025">2025 年 · 历史参考</option></select></label>
+              <button class="primary-button yield-run" id="runForecast" type="button">更新预测 <span>→</span></button>
+            </div>
+          </section>
+
+          <section class="yield-kpis" aria-label="预测指标">
+            <article class="card yield-kpi"><span class="yield-kpi-icon leaf">◒</span><p>预计总产量</p><strong id="totalYield">486<span> 吨</span></strong><small>较去年同期 <b class="positive">↑ 8.4%</b></small></article>
+            <article class="card yield-kpi"><span class="yield-kpi-icon area">▱</span><p>预测单产</p><strong id="unitYield">8.1<span> 吨/公顷</span></strong><small>覆盖种植面积 60 公顷</small></article>
+            <article class="card yield-kpi"><span class="yield-kpi-icon confidence">◎</span><p>模型置信度</p><strong id="confidence">87<span>%</span></strong><small>基于历史与季节环境数据</small></article>
+            <article class="card yield-kpi"><span class="yield-kpi-icon harvest">◷</span><p>预计收获时间</p><strong class="date-value" id="harvestDate">10 月下旬</strong><small>距预计收获约 42 天</small></article>
+          </section>
+
+          <section class="yield-summary"><span>i</span><p id="yieldSummary">东区 3 号地块玉米长势稳定，综合历史产量与当前季节条件，预计本季总产量约 <strong>486 吨</strong>。预测结果仅供生产安排参考。</p></section>
+
+          <section class="card yield-chart-card">
+            <div class="yield-chart-head"><div><h2>产量趋势预测</h2><p class="card-subtitle" id="chartContext">东区 · 3 号地块 · 玉米 · 2026 年</p></div><div class="yield-tabs" role="group" aria-label="图表范围"><button class="yield-tab active" data-range="season" type="button">本季趋势</button><button class="yield-tab" data-range="history" type="button">历史对比</button></div></div>
+            <div class="yield-legend"><span><i class="yield-line forecast-line"></i>预测产量</span><span><i class="yield-line actual-line"></i>历史同期</span><small>单位：吨</small></div>
+            <div class="yield-chart-wrap"><svg id="yieldChart" viewBox="0 0 900 300" role="img" aria-label="地块月度产量预测折线图" preserveAspectRatio="none"><defs><linearGradient id="yieldFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39ad78" stop-opacity=".23"/><stop offset="1" stop-color="#39ad78" stop-opacity="0"/></linearGradient></defs><g class="yield-grid"><path d="M58 34H878M58 88H878M58 142H878M58 196H878M58 250H878"/></g><g class="yield-y-labels"><text x="8" y="38">600</text><text x="8" y="92">450</text><text x="8" y="146">300</text><text x="8" y="200">150</text><text x="30" y="254">0</text></g><path class="yield-history-path" d="M70 211 C135 199 174 183 232 190 S327 162 385 172 S475 137 535 151 S627 116 686 130 S786 94 866 107"/><path class="yield-area-path" d="M70 220 C133 211 177 185 232 193 S326 153 385 169 S476 126 535 142 S625 95 686 112 S784 69 866 82 V250H70Z"/><path class="yield-forecast-path" d="M70 220 C133 211 177 185 232 193 S326 153 385 169 S476 126 535 142 S625 95 686 112 S784 69 866 82"/><g class="yield-points"><circle cx="70" cy="220" r="4"/><circle cx="232" cy="193" r="4"/><circle cx="385" cy="169" r="4"/><circle cx="535" cy="142" r="4"/><circle cx="686" cy="112" r="4"/><circle cx="866" cy="82" r="4"/></g><g class="yield-x-labels"><text x="70" y="278">5 月</text><text x="232" y="278">6 月</text><text x="385" y="278">7 月</text><text x="535" y="278">8 月</text><text x="686" y="278">9 月</text><text x="866" y="278">10 月</text></g></svg><div class="yield-chart-caption"><span>播种</span><span>生长期</span><span>预计收获</span></div></div>
+            <div class="chart-footnote"><span><i></i>预测区间基于演示数据生成</span><span>最近更新于今日 10:24</span></div>
+          </section>
+
+          <section class="yield-bottom-grid">
+            <article class="card yield-detail-card"><div class="card-head"><div><h2>地块预测明细</h2><p class="card-subtitle">当前筛选条件下的估算构成</p></div></div><div class="yield-detail-list"><div><span>种植面积</span><strong id="detailArea">60 公顷</strong></div><div><span>预计单产</span><strong id="detailUnit">8.1 吨/公顷</strong></div><div><span>预计总产量</span><strong id="detailTotal">486 吨</strong></div><div><span>历史平均产量</span><strong id="detailAverage">448 吨</strong></div></div></article>
+            <article class="card yield-model-card"><div class="card-head"><div><h2>预测说明</h2><p class="card-subtitle">模型与数据状态</p></div><span class="model-tag">准备接入</span></div><div class="model-summary"><span class="model-symbol">✦</span><div><strong>PhenoYieldNet · 产量预测接口</strong><p>附件提供了 FastAPI 预测服务、作物与区域元数据，以及 JSON 曲线和图片接口。服务尚未连接到当前 Flask 项目。</p></div></div><div class="model-foot"><span><i></i>页面交互可用</span><span>数据来源：本地演示值</span></div></article>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/yield.js') }}" defer></script>
+  </body>
+</html>

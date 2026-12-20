@@ -107,7 +107,8 @@ button { font: inherit; }
 .text-green { color: #6c8c58; }
 .section-heading > p { max-width: 430px; margin: 0 0 5px; color: #7d8678; font-size: 15px; line-height: 1.9; }
 .solution-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.solution-card { position: relative; min-height: 520px; overflow: hidden; padding: 29px 30px 0; border: 1px solid #eaecdf; border-radius: 9px; background: #fbfbf7; }
+.solution-card { position: relative; display: block; color: inherit; text-decoration: none; min-height: 520px; overflow: hidden; padding: 29px 30px 0; border: 1px solid #eaecdf; border-radius: 9px; background: #fbfbf7; }
+.solution-card:focus-visible { outline: 3px solid #658d55; outline-offset: 3px; }
 .solution-card-top { display: flex; align-items: center; justify-content: space-between; }
 .solution-number { color: #98a08f; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
 .round-arrow { width: 35px; height: 35px; display: grid; place-items: center; border: 1px solid #e5e8dc; border-radius: 50%; color: #718268; font-size: 15px; }

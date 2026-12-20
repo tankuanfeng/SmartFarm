@@ -35,12 +35,29 @@ document.querySelector('#rangeSelect')?.addEventListener('click', (event) => {
   showToast(`已切换至${button.firstChild.textContent.trim()}视图`);
 });
 
-document.querySelector('#cropSelect')?.addEventListener('click', (event) => {
-  const button = event.currentTarget;
-  const current = button.firstChild.textContent.trim();
-  const next = current === '玉米' ? '小麦' : current === '小麦' ? '大豆' : '玉米';
-  button.firstChild.textContent = `${next} `;
-  showToast(`产量概览已切换为${next}`);
+const cropSelect = document.querySelector('#cropSelect');
+const cropYieldTotal = document.querySelector('#cropYieldTotal');
+const cropYieldLabel = document.querySelector('#cropYieldLabel');
+const cropDonut = document.querySelector('#cropDonut');
+const cropYields = {
+  corn: { name: '玉米', total: '2,340' },
+  wheat: { name: '小麦', total: '1,560' },
+  soybean: { name: '大豆', total: '960' },
+};
+
+cropSelect?.addEventListener('change', (event) => {
+  const selectedCrop = event.currentTarget.value;
+  const crop = cropYields[selectedCrop];
+
+  cropYieldTotal.textContent = crop.total;
+  cropYieldLabel.textContent = `吨 · ${crop.name}预计产量`;
+  cropDonut.setAttribute('aria-label', `${crop.name}预计产量 ${crop.total} 吨`);
+
+  document.querySelectorAll('.legend-list [data-crop], .donut-segment[data-crop]').forEach((item) => {
+    item.classList.toggle('is-selected', item.dataset.crop === selectedCrop);
+  });
+
+  showToast(`产量概览已切换为${crop.name}`);
 });
 
 document.querySelector('#chartCrop')?.addEventListener('click', (event) => {

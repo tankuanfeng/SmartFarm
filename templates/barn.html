@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef2f0" />
+    <title>禾智云 · 鸡舍监测</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/barn.css') }}" />
+  </head>
+  <body class="dashboard-app barn-page">
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand barn-brand" href="{{ url_for('index') }}" aria-label="返回禾智云工作台">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27.2c0-8.7 3.4-14.7 10.4-18.8.1 7.6-2.6 13.1-8.2 16.6-1 .6-1.7 1.2-2.2 2.2Z"/><path d="M15.8 27.2C8 25.8 4.1 21.2 4.1 13.4c6.7.9 10.6 5.4 11.7 11.7v2.1Z"/></svg></span>
+          <span><strong>禾智云</strong><span>SMART FARM</span></span>
+        </a>
+        <nav class="nav-list" aria-label="主导航">
+          <p class="nav-label">工作台</p>
+          <a class="nav-item" href="{{ url_for('index') }}"><span class="nav-icon">▦</span>农场总览</a>
+          <a class="nav-item active" href="{{ url_for('barn_detail') }}" aria-current="page"><span class="nav-icon">♧</span>鸡舍监测 <b class="nav-badge">3</b></a>
+          <a class="nav-item" href="{{ url_for('yield_forecast') }}"><span class="nav-icon">◒</span>土地产量预测</a>
+          <a class="nav-item" href="{{ url_for('index') }}#crops"><span class="nav-icon">◒</span>作物长势</a>
+          <a class="nav-item" href="{{ url_for('index') }}#weather"><span class="nav-icon">☼</span>气象中心</a>
+          <a class="nav-item" href="{{ url_for('index') }}#tasks"><span class="nav-icon">✓</span>任务管理</a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="support-card"><span class="support-dot"></span><div><strong>系统运行正常</strong><small>数据同步于 10:24</small></div></div>
+          <form class="sidebar-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}" /><button class="nav-item logout" type="submit"><span class="nav-icon">↪</span>退出登录</button></form>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" aria-label="打开导航">☰</button>
+          <div class="barn-breadcrumb"><a href="{{ url_for('index') }}">农场总览</a><span>/</span><strong>鸡舍监测</strong></div>
+          <div class="topbar-actions"><span class="barn-live"><i></i>演示数据</span><div class="profile-chip"><div class="avatar">{{ user.id[:1] }}</div><div class="profile-copy"><strong>{{ user.id }}</strong><small>农场管理员</small></div></div></div>
+        </header>
+
+        <div class="page-body barn-body">
+          <section class="page-heading">
+            <div><p class="eyebrow">养殖管理 · 环境与健康</p><h1>鸡舍监测 <span>✦</span></h1><p class="heading-subtitle">查看鸡舍环境与现场画面，辅助日常养殖巡检。</p></div>
+            <div class="heading-actions"><button class="select-button" type="button">A 区 · 1 号鸡舍 <span>⌄</span></button><span class="barn-updated">最后更新 10:24:36</span></div>
+          </section>
+
+          <section class="barn-metrics" aria-label="鸡舍环境数据">
+            <article class="card barn-metric"><div class="barn-metric-heading"><span class="barn-metric-icon temp-icon">☼</span><span class="barn-state good">环境正常</span></div><p>舍内温度</p><strong>24.6<span>°C</span></strong><small>适宜范围 20–26 °C</small><div class="metric-track"><i style="width:67%"></i></div></article>
+            <article class="card barn-metric"><div class="barn-metric-heading"><span class="barn-metric-icon humidity-icon">◌</span><span class="barn-state good">环境正常</span></div><p>空气湿度</p><strong>62<span>%</span></strong><small>适宜范围 50–70 %</small><div class="metric-track humidity-track"><i style="width:62%"></i></div></article>
+            <article class="card barn-metric"><div class="barn-metric-heading"><span class="barn-metric-icon air-icon">⌁</span><span class="barn-state caution">注意通风</span></div><p>氨气浓度</p><strong>18<span> ppm</span></strong><small>建议低于 20 ppm</small><div class="metric-track air-track"><i style="width:72%"></i></div></article>
+            <article class="card barn-metric"><div class="barn-metric-heading"><span class="barn-metric-icon flock-icon">♧</span><span class="barn-state good">状态稳定</span></div><p>在栏数量</p><strong>1,248<span> 只</span></strong><small>今日采食 86.4 kg</small><div class="metric-track flock-track"><i style="width:84%"></i></div></article>
+          </section>
+
+          <section class="barn-main-grid">
+            <article class="card monitor-card">
+              <div class="card-head"><div><h2>实时监控</h2><p class="card-subtitle">A 区 · 1 号鸡舍 · 摄像头 01</p></div><span class="stream-status"><i></i>画面演示</span></div>
+              <div class="monitor-screen" role="img" aria-label="鸡舍实时监控画面占位示意">
+                <div class="camera-stamp"><span>CAM 01</span><span>2026-12-19 10:24:36</span></div>
+                <div class="coop-scene"><div class="coop-roof"></div><div class="coop-window window-one"></div><div class="coop-window window-two"></div><div class="coop-floor"></div><div class="coop-feeder feeder-one"><i></i></div><div class="coop-feeder feeder-two"><i></i></div><span class="scene-chicken chicken-one">●</span><span class="scene-chicken chicken-two">●</span><span class="scene-chicken chicken-three">●</span><span class="scene-chicken chicken-four">●</span><span class="scene-chicken chicken-five">●</span><span class="scene-chicken chicken-six">●</span><div class="scene-label">1 号鸡舍 · 室内</div></div>
+                <span class="monitor-corner corner-tl"></span><span class="monitor-corner corner-tr"></span><span class="monitor-corner corner-bl"></span><span class="monitor-corner corner-br"></span>
+                <div class="monitor-placeholder"><span>LIVE PREVIEW</span><small>监控画面预览</small></div>
+              </div>
+              <div class="monitor-footer"><span><i></i>摄像头在线</span><span>分辨率 1080p</span><span>画面仅作界面演示</span><button type="button" class="monitor-expand" aria-label="放大监控画面">⤢</button></div>
+            </article>
+
+            <article class="card recognition-card">
+              <div class="card-head"><div><h2>病鸡识别</h2><p class="card-subtitle">上传现场图片或视频进行辅助分析</p></div><span class="ai-mark">✦ AI</span></div>
+              <div class="recognition-frame" aria-label="病鸡识别分析结果展示区域">
+                <div class="recognition-art"><span class="rec-bird bird-a">●</span><span class="rec-bird bird-b">●</span><span class="rec-bird bird-c">●</span><span class="detection-box"><i>疑似异常 · 置信度 92%</i></span><span class="detection-box secondary-box"><i>健康個体</i></span></div>
+                <div class="frame-caption"><span>识别框示意</span><span>仅供界面展示</span></div>
+              </div>
+              <form class="upload-area" id="analysisForm">
+                <input id="mediaUpload" type="file" accept="image/*,video/*" hidden />
+                <span class="upload-icon">↑</span><strong>上传鸡舍照片或视频</strong><small>支持 JPG、PNG、MP4，单个文件不超过 100 MB</small>
+                <button type="button" class="select-button upload-button" id="chooseMedia">选择文件</button>
+                <span class="selected-file" id="selectedFile">尚未选择文件</span>
+              </form>
+              <button type="button" class="primary-button analyze-button" id="analyzeMedia">开始分析 <span>✦</span></button>
+              <p class="analysis-note">分析功能暂未接入，当前为静态交互示意。</p>
+            </article>
+          </section>
+
+          <section class="barn-lower-grid">
+            <article class="card barn-alert-card"><div class="card-head"><div><h2>鸡舍环境预警</h2><p class="card-subtitle">最近的环境变化记录</p></div><span class="alert-count">2 条记录</span></div>
+              <div class="barn-alert-row"><span class="barn-alert-icon warning-mark">!</span><div><strong>氨气浓度接近提醒阈值</strong><small>A 区 · 1 号鸡舍 · 当前 18 ppm</small></div><time>10:18</time><span class="alert-level level-watch">关注</span></div>
+              <div class="barn-alert-row"><span class="barn-alert-icon normal-mark">✓</span><div><strong>温湿度传感器运行正常</strong><small>A 区 · 2 号鸡舍 · 温度 23.8 °C</small></div><time>09:52</time><span class="alert-level level-normal">正常</span></div>
+            </article>
+            <article class="card barn-status-card"><div class="card-head"><div><h2>设备状态</h2><p class="card-subtitle">当前鸡舍主要设备</p></div><span class="all-online"><i></i>3 台在线</span></div>
+              <div class="device-row"><span class="device-icon">↝</span><span>环境传感器</span><strong>在线</strong><i></i></div><div class="device-row"><span class="device-icon">▤</span><span>摄像头 01</span><strong>在线</strong><i></i></div><div class="device-row"><span class="device-icon">≋</span><span>通风设备</span><strong>待机</strong><i class="device-idle"></i></div>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/barn.js') }}" defer></script>
+  </body>
+</html>

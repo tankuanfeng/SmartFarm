@@ -99,7 +99,7 @@ class AuthenticationTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.headers["Location"], "/dashboard")
+        self.assertEqual(response.headers["Location"], "/index")
         self.assertIn("HttpOnly", response.headers["Set-Cookie"])
         self.assertIn("SameSite=Lax", response.headers["Set-Cookie"])
         with self.client.session_transaction() as user_session:
@@ -114,11 +114,20 @@ class AuthenticationTests(unittest.TestCase):
         self.assertEqual(user[1], "owner@example.com")
         self.assertNotEqual(user[2], "Farm2026")
         self.assertTrue(check_password_hash(user[2], "Farm2026"))
-        dashboard = self.client.get("/dashboard")
+        dashboard = self.client.get("/index")
         self.assertEqual(dashboard.status_code, 200)
+        self.assertIn("鸡舍环境监测".encode(), dashboard.data)
+        self.assertIn("舍内温度".encode(), dashboard.data)
         self.assertIn("农场健康度".encode(), dashboard.data)
         self.assertIn("实时预警".encode(), dashboard.data)
         self.assertIn("农场主_01".encode(), dashboard.data)
+        self.assertIn("选择作物".encode(), dashboard.data)
+        self.assertIn("土地产量预测".encode(), dashboard.data)
+        self.assertIn(b"/barn", dashboard.data)
+        self.assertIn(b"/yield", dashboard.data)
+        dashboard_alias = self.client.get("/dashboard")
+        self.assertEqual(dashboard_alias.status_code, 302)
+        self.assertEqual(dashboard_alias.headers["Location"], "/index")
 
     def test_registration_rejects_invalid_email_password_and_confirmation(self):
         cases = (
@@ -188,11 +197,11 @@ class AuthenticationTests(unittest.TestCase):
 
         by_id = self.login(app.test_client(), "farm-owner")
         self.assertEqual(by_id.status_code, 302)
-        self.assertEqual(by_id.headers["Location"], "/dashboard")
+        self.assertEqual(by_id.headers["Location"], "/index")
 
         by_email = self.login(app.test_client(), "OWNER@EXAMPLE.COM")
         self.assertEqual(by_email.status_code, 302)
-        self.assertEqual(by_email.headers["Location"], "/dashboard")
+        self.assertEqual(by_email.headers["Location"], "/index")
 
         wrong_password = self.login(app.test_client(), "farm-owner", "Wrong2026")
         self.assertEqual(wrong_password.status_code, 400)
@@ -203,13 +212,31 @@ class AuthenticationTests(unittest.TestCase):
         self.assertEqual(anonymous_response.status_code, 302)
         self.assertEqual(anonymous_response.headers["Location"], "/login")
 
+        anonymous_barn_response = self.client.get("/barn")
+        self.assertEqual(anonymous_barn_response.status_code, 302)
+        self.assertEqual(anonymous_barn_response.headers["Location"], "/login")
+        anonymous_yield_response = self.client.get("/yield")
+        self.assertEqual(anonymous_yield_response.status_code, 302)
+        self.assertEqual(anonymous_yield_response.headers["Location"], "/login")
+
         self.assertEqual(self.register().status_code, 302)
-        token = self.get_csrf_token(self.client, "/dashboard")
+        barn_response = self.client.get("/barn")
+        self.assertEqual(barn_response.status_code, 200)
+        self.assertIn("病鸡识别".encode(), barn_response.data)
+        self.assertIn("farm-owner".encode(), barn_response.data)
+        self.assertIn(b"/logout", barn_response.data)
+        yield_response = self.client.get("/yield")
+        self.assertEqual(yield_response.status_code, 200)
+        self.assertIn("土地产量预测".encode(), yield_response.data)
+        self.assertIn("farm-owner".encode(), yield_response.data)
+        self.assertIn("486".encode(), yield_response.data)
+        token = self.get_csrf_token(self.client, "/index")
         logout_response = self.client.post("/logout", data={"csrf_token": token})
 
         self.assertEqual(logout_response.status_code, 302)
         self.assertEqual(logout_response.headers["Location"], "/login")
         self.assertEqual(self.client.get("/dashboard").headers["Location"], "/login")
+        self.assertEqual(self.client.get("/index").headers["Location"], "/login")
 
     def test_post_without_csrf_token_is_rejected(self):
         response = self.client.post(

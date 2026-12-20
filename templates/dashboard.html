@@ -22,8 +22,9 @@
 
         <nav class="nav-list" aria-label="主导航">
           <p class="nav-label">工作台</p>
-          <a class="nav-item active" href="#overview"><span class="nav-icon">▦</span>农场总览</a>
-          <a class="nav-item" href="#barn"><span class="nav-icon">♧</span>鸡舍监测 <b class="nav-badge">3</b></a>
+          <a class="nav-item active" href="{{ url_for('index') }}"><span class="nav-icon">▦</span>农场总览</a>
+          <a class="nav-item" href="{{ url_for('barn_detail') }}"><span class="nav-icon">♧</span>鸡舍监测 <b class="nav-badge">3</b></a>
+          <a class="nav-item" href="{{ url_for('yield_forecast') }}"><span class="nav-icon">◒</span>土地产量预测</a>
           <a class="nav-item" href="#crops"><span class="nav-icon">◒</span>作物长势</a>
           <a class="nav-item" href="#weather"><span class="nav-icon">☼</span>气象中心</a>
           <a class="nav-item" href="#devices"><span class="nav-icon">⚙</span>设备控制</a>
@@ -74,6 +75,46 @@
             </div>
           </section>
 
+          <section class="card barn-overview" id="barn" aria-labelledby="barnOverviewTitle">
+            <div class="card-head barn-overview-heading">
+              <div>
+                <p class="eyebrow">养殖管理 · 环境与设备</p>
+                <h2 id="barnOverviewTitle">鸡舍环境监测</h2>
+                <p class="card-subtitle">A 区 · 1 号鸡舍 <span class="barn-live"><i></i>演示数据</span></p>
+              </div>
+              <a class="text-button barn-detail-link" href="{{ url_for('barn_detail') }}">进入鸡舍监测 <span>→</span></a>
+            </div>
+            <div class="barn-overview-metrics">
+              <article class="barn-overview-metric">
+                <div class="barn-overview-label"><span class="barn-overview-icon temperature">☼</span><span>舍内温度</span><span class="barn-overview-state normal">正常</span></div>
+                <strong>24.6<span>°C</span></strong><small>适宜范围 20–26 °C</small>
+                <div class="barn-overview-track"><i style="width:67%"></i></div>
+              </article>
+              <article class="barn-overview-metric">
+                <div class="barn-overview-label"><span class="barn-overview-icon humidity">◌</span><span>空气湿度</span><span class="barn-overview-state normal">正常</span></div>
+                <strong>62<span>%</span></strong><small>适宜范围 50–70%</small>
+                <div class="barn-overview-track humidity-track"><i style="width:62%"></i></div>
+              </article>
+              <article class="barn-overview-metric">
+                <div class="barn-overview-label"><span class="barn-overview-icon ammonia">⌁</span><span>氨气浓度</span><span class="barn-overview-state caution">注意通风</span></div>
+                <strong>18<span>ppm</span></strong><small>建议低于 20 ppm</small>
+                <div class="barn-overview-track ammonia-track"><i style="width:72%"></i></div>
+              </article>
+              <article class="barn-overview-metric">
+                <div class="barn-overview-label"><span class="barn-overview-icon flock">♧</span><span>在栏数量</span><span class="barn-overview-state normal">稳定</span></div>
+                <strong>1,248<span>只</span></strong><small>今日采食 86.4 kg</small>
+                <div class="barn-overview-track flock-track"><i style="width:84%"></i></div>
+              </article>
+            </div>
+            <div class="barn-overview-devices" aria-label="鸡舍设备状态">
+              <strong>设备状态</strong>
+              <span><i></i>环境传感器 <b>在线</b></span>
+              <span><i></i>摄像头 01 <b>在线</b></span>
+              <span class="idle"><i></i>通风设备 <b>待机</b></span>
+              <small>更新于 10:24</small>
+            </div>
+          </section>
+
           <section class="kpi-grid" aria-label="核心指标">
             <article class="card weather-card" id="weather">
               <div class="card-head"><span class="location-pill"><span class="status-dot"></span> 苏州 · 智慧农场</span><button class="more-button">•••</button></div>
@@ -106,21 +147,35 @@
 
           <section class="dashboard-grid top-grid">
             <article class="card production-card" id="crops">
-              <div class="card-head"><div><h2>产量概览</h2><p class="card-subtitle">今年各作物的预计产量</p></div><button class="select-button small" id="cropSelect">玉米 <span>⌄</span></button></div>
+              <div class="card-head production-card-heading">
+                <div><h2>产量概览</h2><p class="card-subtitle">今年各作物的预计产量</p></div>
+                <div class="production-actions">
+                  <a class="text-button yield-detail-link" href="{{ url_for('yield_forecast') }}">土地产量预测 <span>→</span></a>
+                  <label class="crop-select-wrap">
+                    <span class="visually-hidden">选择作物</span>
+                    <select class="select-button small crop-select" id="cropSelect" aria-label="选择作物">
+                      <option value="corn">玉米</option>
+                      <option value="wheat">小麦</option>
+                      <option value="soybean">大豆</option>
+                    </select>
+                    <span class="crop-select-arrow" aria-hidden="true">⌄</span>
+                  </label>
+                </div>
+              </div>
               <div class="production-content">
                 <div class="donut-wrap">
-                  <svg class="donut" viewBox="0 0 180 180" aria-label="预计总产量 4,860 吨">
+                  <svg class="donut" id="cropDonut" viewBox="0 0 180 180" aria-label="玉米预计产量 2,340 吨">
                     <circle class="donut-track" cx="90" cy="90" r="66"></circle>
-                    <circle class="donut-segment segment-a" cx="90" cy="90" r="66"></circle>
-                    <circle class="donut-segment segment-b" cx="90" cy="90" r="66"></circle>
-                    <circle class="donut-segment segment-c" cx="90" cy="90" r="66"></circle>
+                    <circle class="donut-segment segment-a" data-crop="corn" cx="90" cy="90" r="66"></circle>
+                    <circle class="donut-segment segment-b" data-crop="wheat" cx="90" cy="90" r="66"></circle>
+                    <circle class="donut-segment segment-c" data-crop="soybean" cx="90" cy="90" r="66"></circle>
                   </svg>
-                  <div class="donut-label"><strong>4,860</strong><span>吨 · 预计总产量</span></div>
+                  <div class="donut-label"><strong id="cropYieldTotal">2,340</strong><span id="cropYieldLabel">吨 · 玉米预计产量</span></div>
                 </div>
                 <div class="legend-list">
-                  <div><i class="legend-color corn"></i><span>玉米</span><strong>48%</strong></div>
-                  <div><i class="legend-color wheat"></i><span>小麦</span><strong>32%</strong></div>
-                  <div><i class="legend-color soybean"></i><span>大豆</span><strong>20%</strong></div>
+                  <div data-crop="corn" class="is-selected"><i class="legend-color corn"></i><span>玉米</span><strong>48%</strong></div>
+                  <div data-crop="wheat"><i class="legend-color wheat"></i><span>小麦</span><strong>32%</strong></div>
+                  <div data-crop="soybean"><i class="legend-color soybean"></i><span>大豆</span><strong>20%</strong></div>
                   <small>较去年预计增长 <b>12.6%</b></small>
                 </div>
               </div>
@@ -157,7 +212,7 @@
           </section>
 
           <section class="dashboard-grid bottom-grid">
-            <article class="card alerts-card" id="barn">
+            <article class="card alerts-card" id="alerts">
               <div class="card-head"><div><h2>实时预警</h2><p class="card-subtitle">来自鸡舍和环境传感器</p></div><button class="text-button">查看全部 <span>→</span></button></div>
               <div class="alert-list" id="alertList">
                 <div class="alert-item critical"><span class="alert-icon">!</span><div><strong>2 号鸡舍氨气浓度偏高</strong><small>当前 24 ppm · 建议开启通风设备</small></div><time>刚刚</time><button class="resolve-button">处理</button></div>

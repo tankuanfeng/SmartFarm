@@ -53,7 +53,7 @@ def init_db():
 
 @app.before_request
 def ensure_database():
-    if request.endpoint in {"register", "login", "dashboard", "logout"}:
+    if request.endpoint in {"register", "login", "index", "dashboard", "yield_forecast", "logout"}:
         init_db()
 
 
@@ -134,7 +134,7 @@ def home():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if "user_id" in session:
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("index"))
 
     values = {"user_id": "", "email": ""}
     errors = {}
@@ -191,7 +191,7 @@ def register():
                 else:
                     session.clear()
                     session["user_id"] = user_id
-                    return redirect(url_for("dashboard"))
+                    return redirect(url_for("index"))
 
     return render_auth_page(
         "register.html",
@@ -205,7 +205,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if "user_id" in session:
-        return redirect(url_for("dashboard"))
+        return redirect(url_for("index"))
 
     values = {"identifier": ""}
     errors = {}
@@ -234,7 +234,7 @@ def login():
         else:
             session.clear()
             session["user_id"] = user["id"]
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("index"))
 
     return render_auth_page(
         "login.html",
@@ -245,9 +245,9 @@ def login():
     )
 
 
-@app.get("/dashboard")
+@app.get("/index")
 @login_required
-def dashboard():
+def index():
     user = get_db().execute(
         "SELECT id, email FROM users WHERE id = ?",
         (session["user_id"],),
@@ -259,6 +259,40 @@ def dashboard():
     return render_template("dashboard.html", user=user)
 
 
+@app.get("/dashboard")
+@login_required
+def dashboard():
+    return redirect(url_for("index"))
+
+
+@app.get("/barn")
+@login_required
+def barn_detail():
+    user = get_db().execute(
+        "SELECT id, email FROM users WHERE id = ?",
+        (session["user_id"],),
+    ).fetchone()
+    if user is None:
+        session.clear()
+        flash("账号状态已失效，请重新登录。", "error")
+        return redirect(url_for("login"))
+    return render_template("barn.html", user=user)
+
+
+@app.get("/yield")
+@login_required
+def yield_forecast():
+    user = get_db().execute(
+        "SELECT id, email FROM users WHERE id = ?",
+        (session["user_id"],),
+    ).fetchone()
+    if user is None:
+        session.clear()
+        flash("账号状态已失效，请重新登录。", "error")
+        return redirect(url_for("login"))
+    return render_template("yield.html", user=user)
+
+
 @app.post("/logout")
 @login_required
 def logout():
@@ -268,7 +302,7 @@ def logout():
 
 @app.after_request
 def prevent_auth_page_caching(response):
-    if request.endpoint in {"login", "register", "dashboard"}:
+    if request.endpoint in {"login", "register", "index", "dashboard", "barn_detail", "yield_forecast"}:
         response.headers["Cache-Control"] = "no-store"
     return response
 
